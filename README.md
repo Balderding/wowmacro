@@ -1,5 +1,7 @@
 # WoW Forever Macro Studio
 
+![WoW Forever Macro Studio](screenshot.png)
+
 An offline, self-contained HTML macro builder for **World of Warcraft: Forever** — a 1.12-era classic server. Open the file in any browser, pick your class and spec, build macros from ability palettes and ready-made templates, then copy them straight into the game.
 
 **No internet required.** Everything (abilities, templates, conditionals) is bundled in the single HTML file.
