@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WoW Forever Macro Studio</title>
+<style>
+:root{
+  --bg:#14110d; --panel:#20190f; --panel2:#2a2113; --line:#3d3122;
+  --gold:#c8aa6e; --gold2:#f0d08a; --text:#ece4d3; --dim:#a3927a;
+  --red:#e0645c; --amber:#e0a44c; --green:#8fbf6f; --blue:#7aaed6; --purple:#b28ad4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{padding:12px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel)}
+h1{font-size:18px;margin:0;color:var(--gold2);white-space:nowrap}
+.sub{color:var(--dim);font-size:12px}
+.charcount{margin-left:auto;font-family:Consolas,monospace;font-size:14px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+.charcount.ok{color:var(--green)} .charcount.warn{color:var(--amber)} .charcount.over{color:var(--red);border-color:var(--red)}
+main{display:grid;grid-template-columns:310px minmax(0,1fr) 430px;gap:14px;padding:14px 20px;align-items:start}
+@media(max-width:1200px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.panel h2{margin:0 0 8px;font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+.tiny{color:var(--dim);font-size:12px;margin:6px 0 0}
+input,select,button,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
+button{cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.primary{background:#3a2f1d;border-color:var(--gold);color:var(--gold2);font-weight:600}
+.classrow{display:flex;gap:8px;margin-bottom:8px}
+.classrow select{flex:1;min-width:0}
+#abilsearch{width:100%;margin-bottom:8px}
+#palette{max-height:46vh;overflow-y:auto}
+#palette .agroup h3{margin:8px 0 2px;font-size:11.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.abtn{display:flex;align-items:center;gap:6px;width:100%;text-align:left;margin:2px 0;padding:4px 8px;background:var(--panel2)}
+.abtn .nm{flex:1}
+.badge{font-size:10px;padding:1px 5px;border-radius:8px;border:1px solid;white-space:nowrap}
+.b-f{color:var(--green);border-color:var(--green)}
+.b-v{color:var(--blue);border-color:var(--blue)}
+.b-q{color:var(--amber);border-color:var(--amber)}
+.b-dmg{color:var(--red);border-color:var(--red)}
+.b-heal{color:var(--green);border-color:var(--green)}
+.b-cc{color:var(--purple);border-color:var(--purple)}
+.b-def{color:var(--amber);border-color:var(--amber)}
+.b-util{color:var(--blue);border-color:var(--blue)}
+.rowline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.linecard{border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:8px 10px;margin:8px 0;cursor:pointer}
+.linecard.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.linehead{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.linenum{color:var(--gold);font-weight:700;min-width:20px}
+.cmdselect{min-width:150px}
+.linehint{color:var(--dim);font-size:12px;margin:4px 0 0}
+.clauseline{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.spellinput{flex:1;min-width:140px}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:4px;background:#3a2f1d;border:1px solid var(--gold);color:var(--gold2);border-radius:10px;padding:1px 8px;font-size:12px;cursor:pointer;white-space:nowrap}
+.tag:hover{background:#54432a}
+.delbtn{color:var(--red);border-color:transparent;background:transparent;padding:2px 6px}
+.delbtn:hover{border-color:var(--red)}
+#preview{background:#0e0b07;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:Consolas,monospace;font-size:13px;white-space:pre-wrap;word-break:break-word;margin:0 0 8px;min-height:60px;color:#d8e6c8}
+#warnings .w{font-size:12px;border-radius:6px;padding:5px 8px;margin:4px 0;border:1px solid}
+.w-err{color:var(--red);border-color:var(--red)}
+.w-warn{color:var(--amber);border-color:var(--amber)}
+.w-info{color:var(--blue);border-color:var(--blue)}
+.w-ok{color:var(--green);border-color:var(--green)}
+#library .libitem{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:5px 0;flex-wrap:wrap}
+#library .libname{flex:1;min-width:100px}
+#refwrap{margin:0 20px 20px}
+#refwrap summary{cursor:pointer;color:var(--gold);font-weight:600}
+.rules li{margin:4px 0}
+table.cond{border-collapse:collapse;width:100%;margin-top:10px}
+table.cond th,table.cond td{border:1px solid var(--line);padding:4px 8px;text-align:left;font-size:12.5px;vertical-align:top}
+table.cond th{color:var(--gold);background:var(--panel2)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:11px;color:var(--dim)}
+code.k{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-family:Consolas,monospace}
+#copystatus,#exportstatus{min-height:16px}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<header>
+  <h1>&#9876; WoW Forever Macro Studio</h1>
+  <span class="sub">9 Forever classes &middot; 1.12-era client &middot; copy-paste ready</span>
+  <span id="charcount" class="charcount ok">0 / 255</span>
+</header>
+
+<main>
+  <aside>
+    <div class="panel">
+      <h2>Ability palette</h2>
+      <div class="classrow">
+        <select id="classsel" onchange="onClassChange()"></select>
+        <select id="specsel" onchange="renderPalette()"></select>
+      </div>
+      <input id="abilsearch" placeholder="Search abilities&hellip;" oninput="renderPalette()">
+      <div class="legend">
+        <span><span class="badge b-f">Forever</span> confirmed in Blizzard deep dives</span>
+        <span><span class="badge b-v">1.12</span> original WoW ability</span>
+        <span><span class="badge b-q">verify</span> check your spellbook</span>
+      </div>
+      <div id="palette"></div>
+      <p class="tiny">Click an ability to add it to the <b>highlighted line</b> (or type any exact spell/item name into a line directly). Forever keeps the 1.12 toolkit and adds a few new abilities &mdash; those are tagged <span class="badge b-f">Forever</span>.</p>
+      <p class="tiny" id="paletteflash" style="color:var(--amber)"></p>
+    </div>
+    <div class="panel">
+      <h2>Templates</h2>
+      <div class="rowline">
+        <select id="tplselect" style="flex:1" onchange="showTplDesc()"></select>
+        <button class="primary" onclick="loadTemplate()">Load</button>
+      </div>
+      <p id="tpldesc" class="tiny"></p>
+    </div>
+  </aside>
+
+  <section>
+    <div class="panel">
+      <h2>Macro builder</h2>
+      <div class="rowline">
+        <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="showtooltip" checked onchange="state.showtooltip=this.checked;render()"> #showtooltip (icon + tooltip)</label>
+        <button onclick="addLine()">+ Add line</button>
+        <button onclick="clearAll()">Clear all</button>
+      </div>
+      <div id="lines"></div>
+      <p class="tiny">Lines run <b>top to bottom, all instantly</b>. Inside one <code class="k">[pair]</code>, commas mean <b>AND</b>. Separate <code class="k">[pairs]</code> are checked left-to-right and the <b>first true one wins</b>. A clause with no conditions is the default fallback.</p>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h2>Macro preview</h2>
+      <pre id="preview"></pre>
+      <div id="warnings"></div>
+      <div class="rowline">
+        <button class="primary" onclick="copyMacro()">&#128203; Copy macro</button>
+        <span id="copystatus" class="tiny"></span>
+      </div>
+      <p class="tiny">Paste into the game: press <code class="k">/m</code> &rarr; New, paste, name it, drag onto your action bar. In-game macros are capped at <b>255 characters</b> &mdash; the counter turns red when you're over.</p>
+    </div>
+    <div class="panel">
+      <h2>Saved macros</h2>
+      <div class="rowline">
+        <input id="macroname" placeholder="Name this macro&hellip;" style="flex:1">
+        <button class="primary" onclick="saveToLibrary()">&#128190; Save</button>
+      </div>
+      <div id="library"></div>
+    </div>
+    <div class="panel">
+      <h2>Export</h2>
+      <div class="rowline">
+        <button onclick="exportTxt()">&#11015; Current macro (.txt)</button>
+        <button onclick="exportJson()">&#11015; Library (.json)</button>
+        <span id="exportstatus" class="tiny"></span>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<details id="refwrap">
+  <summary>Macro reference &mdash; conditionals, commands &amp; Forever notes (Blizzard official sources)</summary>
+  <div class="panel" style="margin-top:10px">
+    <h2>Golden rules</h2>
+    <ul class="rules tiny" style="font-size:12.5px">
+      <li><b>255 characters max</b> per macro, including <code class="k">#showtooltip</code>.</li>
+      <li>All lines fire <b>instantly, top to bottom</b>. Macros cannot wait, and there is no cooldown or aura conditional &mdash; only what's listed below.</li>
+      <li>Within one <code class="k">[pair]</code>, commas = <b>AND</b>. Multiple <code class="k">[pairs]</code> = <b>OR</b>, first true wins. A leading <code class="k">no-</code> negates (e.g. <code class="k">[nocombat]</code>).</li>
+      <li><code class="k">/cast</code> for spells, <code class="k">/use</code> for items. <code class="k">/use 13</code> / <code class="k">/use 14</code> = top/bottom trinket. A typed item name beats the slot.</li>
+      <li>Prefixes first, then the spell: <code class="k">/cast [help] Holy Light; [harm] Shadow Word: Pain</code>.</li>
+      <li><b>Global cooldown:</b> only the first GCD spell in a macro actually casts. Pair a GCD spell with an off-GCD tool (trinket, <code class="k">/use</code> item, stance, etc.), or use two key presses.</li>
+      <li><b>Forever runs a 1.12-era client.</b> Core syntax below is from Blizzard's official guides; a few retail-era features (<code class="k">@focus</code>, <code class="k">[known:]</code>, <code class="k">[channeling]</code>, <code class="k">/cancelaura</code>, <code class="k">/dismount</code>) are marked <span class="badge b-q">verify</span> &mdash; test them once in game.</li>
+    </ul>
+    <h2 style="margin-top:14px">WoW Forever notes that matter for macros</h2>
+    <ul class="rules tiny" style="font-size:12.5px">
+      <li>Abilities come from Blizzard's official <i>Forever</i> class deep dives (saved in <code class="k">X:\wowmacro\research\</code>) plus the 1.12 baseline. Blizzard notes abilities "may continue to evolve throughout the beta" &mdash; the <span class="badge b-q">verify</span> tag means double-check your spellbook.</li>
+      <li><b>Rogue:</b> Sap no longer breaks Stealth; Garrote works without being behind (Dirty Deeds); poisons stack with temporary enchants.</li>
+      <li><b>Hunter:</b> traps now work in combat (30s shared cooldown, Frost and Fire traps separate); aimed shot is baseline at 20; hunters cannot stun or interrupt.</li>
+      <li><b>Warrior:</b> Thunder Clap usable in Defensive Stance; Charge usable in Defensive with Vanguard talent; Retaliation / Recklessness / Shield Wall no longer share a cooldown.</li>
+      <li><b>Paladin:</b> Judgement no longer consumes your Seal; seal twisting is no longer baseline (Twist of Light talent); Consecration is baseline at 20; Lay on Hands is 20 min.</li>
+      <li><b>Shaman:</b> no Bloodlust/Heroism &mdash; <i>Rage of the Farseer</i> is the personal haste cooldown; weapon imbues last 60 min; buff totems last 5 min with a 1s GCD.</li>
+      <li><b>Druid:</b> Tiger's Fury is gone (Shifting Power talent replaces it); consumables and racials work while shapeshifted; Entangling Roots casts indoors.</li>
+      <li><b>Mage:</b> Frostfire Bolt arrives at 40 (Fire + Frost hybrid); Arcane Blast is a new stack-building spell.</li>
+      <li><b>Warlock:</b> Curse of Agony / Curse of Doom are now <i>Banes</i> &mdash; only one Bane per warlock per target.</li>
+      <li><b>Priest:</b> Fear Ward, Devouring Plague (lvl 20), Shadow Word: Death (lvl 32) and Divine Spirit (lvl 30) are now baseline.</li>
+    </ul>
+    <h2 style="margin-top:14px">Conditionals</h2>
+    <table class="cond" id="condtable"></table>
+    <p class="tiny" style="margin-top:10px">Sources: Blizzard official macro guides (<a href="https://us.forums.blizzard.com/en/wow/t/macros-essential-information/21139">Macros: Essential Information</a>, <a href="https://us.forums.blizzard.com/en/wow/t/useful-macro-templates/42937">Useful Macro Templates</a> on us.forums.blizzard.com) and the Blizzard News <i>World of Warcraft: Forever</i> class deep dives saved locally in <code class="k">X:\wowmacro\research\</code>. Official sites only &mdash; no third-party databases.</p>
+  </div>
+</details>
+
+<script>
+'use strict';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+
+var ERA={f:['Forever','b-f'],v:['1.12','b-v'],q:['verify','b-q']};
+
+var CLASSES={
+Warrior:{icon:"⚔",specs:["Arms","Fury","Protection"],abilities:[
+ {n:"Mortal Strike",g:"Arms",t:"dmg",e:"v"},
+ {n:"Execute",g:"Arms",t:"dmg",e:"v"},
+ {n:"Overpower",g:"Arms",t:"dmg",e:"f",note:"Usable after a dodge/parry; Bloodthrill can proc it on Rend targets"},
+ {n:"Thunder Clap",g:"Arms",t:"dmg",e:"f",note:"Now scales with AP; usable in Defensive Stance; 6s CD"},
+ {n:"Rend",g:"Arms",t:"dmg",e:"f",note:"Now scales significantly with Attack Power"},
+ {n:"Hamstring",g:"Arms",t:"cc",e:"v"},
+ {n:"Heroic Strike",g:"Arms",t:"dmg",e:"v",note:"Toggle attack added to the next swing"},
+ {n:"Cleave",g:"Arms",t:"dmg",e:"f",note:"Improved Cleave now reduces its Rage cost"},
+ {n:"Whirlwind",g:"Arms",t:"dmg",e:"f",note:"Raging Blows: hits with both weapons while dual-wielding"},
+ {n:"Slam",g:"Arms",t:"dmg",e:"f",note:"Improved Slam reduces its CD, GCD and cast time"},
+ {n:"Charge",g:"Arms",t:"util",e:"v",note:"Vanguard talent (16-pt) makes it usable in Defensive Stance"},
+ {n:"Intercept",g:"Arms",t:"util",e:"v",note:"Arms talent ability"},
+ {n:"Revenge",g:"Arms",t:"dmg",e:"f",note:"Improved Revenge redesigned: now increases its damage"},
+ {n:"Recklessness",g:"Fury",t:"def",e:"f",note:"No longer shares a cooldown with Shield Wall or Retaliation"},
+ {n:"Bloodthirst",g:"Fury",t:"dmg",e:"f",note:"Redesign: no longer heals; instead +10% movement speed for 10s"},
+ {n:"Death Wish",g:"Fury",t:"def",e:"f",note:"Now increases all damage taken while active"},
+ {n:"Enrage",g:"Fury",t:"def",e:"f",note:"Redesign: now has a chance to trigger from taking any damage"},
+ {n:"Shield Slam",g:"Protection",t:"dmg",e:"f",note:"Block value damage scaling increased"},
+ {n:"Spell Reflection",g:"Protection",t:"def",e:"v",note:"Reflections a spell back at its caster"},
+ {n:"Shield Bash",g:"Protection",t:"cc",e:"v",note:"Interrupt + silence"},
+ {n:"Pummel",g:"Protection",t:"cc",e:"v",note:"Off-hand interrupt"},
+ {n:"Taunt",g:"All specs",t:"cc",e:"f",note:"Improved Taunt is now a baseline ability"},
+ {n:"Demoralizing Shout",g:"All specs",t:"def",e:"f",note:"Improved Demoralizing Shout is now baseline"},
+ {n:"Battle Shout",g:"All specs",t:"def",e:"f",note:"AP bonus reduced; Improved Battle Shout baked in"},
+ {n:"Sunder Armor",g:"All specs",t:"util",e:"f",note:"Usable even with Expose Armor active; threat scales with AP"},
+ {n:"Disarm",g:"All specs",t:"cc",e:"f",note:"Improved Disarm now reduces its cooldown"},
+ {n:"Intimidating Shout",g:"All specs",t:"cc",e:"v"},
+ {n:"Retaliation",g:"All specs",t:"def",e:"f",note:"15-min CD; no longer shares cooldown with Recklessness/Shield Wall"},
+ {n:"Shield Wall",g:"All specs",t:"def",e:"f",note:"Protection talent; 15-min CD; Improved Shield Wall cuts the CD"},
+ {n:"Last Stand",g:"All specs",t:"def",e:"v"},
+ {n:"Bloodrage",g:"All specs",t:"util",e:"f",note:"Improved Bloodrage now improves initial and over-time Rage"},
+ {n:"Battle Stance",g:"Utility",t:"util",e:"v",note:"Stance macros work — test the toggle behaviour in game"},
+ {n:"Defensive Stance",g:"Utility",t:"util",e:"v",note:"Thunder Clap and Charge (with Vanguard) are usable in it"},
+ {n:"Berserk Stance",g:"Utility",t:"util",e:"v"}
+]},
+Paladin:{icon:"🛡",specs:["Holy","Protection","Retribution"],abilities:[
+ {n:"Judgement",g:"Seals & Judgements",t:"dmg",e:"f",note:"No longer consumes your active Seal"},
+ {n:"Seal of Righteousness",g:"Seals & Judgements",t:"dmg",e:"f"},
+ {n:"Seal of the Crusader",g:"Seals & Judgements",t:"dmg",e:"f",note:"Improved Seal of the Crusader judgement bonus is now baseline"},
+ {n:"Seal of Wisdom",g:"Seals & Judgements",t:"util",e:"f",note:"Pairs with Judgement of Wisdom for mana regen"},
+ {n:"Seal of Light",g:"Seals & Judgements",t:"heal",e:"f",note:"Pairs with Judgement of Light"},
+ {n:"Flash of Light",g:"Holy",t:"heal",e:"v"},
+ {n:"Holy Light",g:"Holy",t:"heal",e:"v"},
+ {n:"Holy Shock",g:"Holy",t:"heal",e:"f",note:"Moved to the 21-pt gold medal; cooldown reduced to 10s"},
+ {n:"Lay on Hands",g:"Holy",t:"heal",e:"f",note:"Cooldown reduced to 20 minutes"},
+ {n:"Divine Favor",g:"Holy",t:"def",e:"f",note:"Moved to the 16-pt gold medal"},
+ {n:"Cleanse",g:"Holy",t:"heal",e:"f",note:"Purifying Power talent reduces its mana cost"},
+ {n:"Divine Shield",g:"Holy",t:"def",e:"f",note:"Sacred Duty talent reduces its cooldown"},
+ {n:"Divine Protection",g:"Holy",t:"def",e:"f",note:"Sacred Duty talent reduces its cooldown"},
+ {n:"Consecration",g:"Protection",t:"dmg",e:"f",note:"Now baseline at level 20: moderate damage to the first 4 enemies"},
+ {n:"Holy Shield",g:"Protection",t:"def",e:"f",note:"Now requires Templar's Bulwark as a prerequisite"},
+ {n:"Reckoning",g:"Protection",t:"cc",e:"f",note:"Now also has a chance to trigger after blocking"},
+ {n:"Blessing of Kings",g:"Protection",t:"def",e:"f",note:"Now a baseline ability"},
+ {n:"Righteous Fury",g:"Protection",t:"def",e:"f",note:"Threat multiplier reduced (Holy damage is higher now)"},
+ {n:"Hammer of Justice",g:"Retribution",t:"cc",e:"v"},
+ {n:"Hammer of Wrath",g:"Retribution",t:"dmg",e:"f",note:"Instrument of Law can make it instant"},
+ {n:"Exorcism",g:"Retribution",t:"dmg",e:"f",note:"Holy Conduit talent reduces its mana cost"},
+ {n:"Holy Wrath",g:"Retribution",t:"dmg",e:"f",note:"Holy Conduit talent reduces its mana cost"},
+ {n:"Repentance",g:"Retribution",t:"cc",e:"f",note:"Moved to the 21-pt gold medal"},
+ {n:"Blessing of Might",g:"Blessings & Auras",t:"def",e:"v"},
+ {n:"Blessing of Wisdom",g:"Blessings & Auras",t:"util",e:"f",note:"Improved Blessing of Wisdom is now baseline"},
+ {n:"Blessing of Light",g:"Blessings & Auras",t:"heal",e:"v"},
+ {n:"Blessing of Sanctuary",g:"Blessings & Auras",t:"def",e:"v"},
+ {n:"Salvation",g:"Blessings & Auras",t:"def",e:"f",note:"No longer a Blessing — can coexist with a Blessing on the target"},
+ {n:"Devotion Aura",g:"Blessings & Auras",t:"def",e:"v"},
+ {n:"Retribution Aura",g:"Blessings & Auras",t:"def",e:"f",note:"Its improvement talent was removed"},
+ {n:"Concentration Aura",g:"Blessings & Auras",t:"def",e:"f",note:"Its improvement talent was removed"},
+ {n:"Fire Resistance Aura",g:"Blessings & Auras",t:"def",e:"f",note:"Now affects the whole raid within 30 yards"},
+ {n:"Frost Resistance Aura",g:"Blessings & Auras",t:"def",e:"f",note:"Now affects the whole raid within 30 yards"},
+ {n:"Shadow Resistance Aura",g:"Blessings & Auras",t:"def",e:"f",note:"Now affects the whole raid within 30 yards"},
+ {n:"Redemption",g:"Utility",t:"util",e:"v"}
+]},
+Hunter:{icon:"🏹",specs:["Beast Mastery","Marksmanship","Survival"],abilities:[
+ {n:"Aimed Shot",g:"All specs",t:"dmg",e:"f",note:"Now baseline at level 20; shares a cooldown with Multi-Shot"},
+ {n:"Multi-Shot",g:"All specs",t:"dmg",e:"f",note:"Now shares a cooldown with Aimed Shot"},
+ {n:"Arcane Shot",g:"All specs",t:"dmg",e:"f",note:"No longer shares a cooldown with Aimed Shot"},
+ {n:"Rapid Fire",g:"All specs",t:"dmg",e:"f",note:"Rapid Killing talent reduces its cooldown on kills"},
+ {n:"Barrage",g:"All specs",t:"dmg",e:"f",note:"Now also applies to Aimed Shot, Multi-Shot and Volley"},
+ {n:"Volley",g:"All specs",t:"dmg",e:"f"},
+ {n:"Serpent Sting",g:"All specs",t:"dmg",e:"f",note:"Improved Stings boosts it and shortens Viper Sting's CD"},
+ {n:"Viper Sting",g:"All specs",t:"dmg",e:"f"},
+ {n:"Scorpid Sting",g:"All specs",t:"cc",e:"f",note:"Now reduces target's chance to hit by 2%"},
+ {n:"Concussive Shot",g:"All specs",t:"cc",e:"v"},
+ {n:"Raptor Strike",g:"Melee",t:"dmg",e:"f",note:"Savage Strikes now boosts all melee damage instead"},
+ {n:"Mongoose Bite",g:"Melee",t:"dmg",e:"f",note:"Expose Prey can proc it; Lacerating Strikes adds a bleed"},
+ {n:"Hunter's Mark",g:"Aspects & Pet",t:"util",e:"f",note:"Improved Hunter's Mark is now baseline; Expose Prey procs off its target"},
+ {n:"Aspect of the Beast",g:"Aspects & Pet",t:"util",e:"f",note:"Now also grants melee Attack Power"},
+ {n:"Aspect of the Hawk",g:"Aspects & Pet",t:"util",e:"f",note:"Deadly Aspects (formerly Improved Aspect of the Hawk) works with it"},
+ {n:"Aspect of the Monkey",g:"Aspects & Pet",t:"util",e:"f",note:"Now grants double dodge; pet gains half the benefit"},
+ {n:"Aspect of the Cheetah",g:"Aspects & Pet",t:"util",e:"v"},
+ {n:"Mend Pet",g:"Aspects & Pet",t:"heal",e:"f",note:"Improved Mend Pet now also reduces its mana cost"},
+ {n:"Revive Pet",g:"Aspects & Pet",t:"util",e:"v"},
+ {n:"Tame Beast",g:"Aspects & Pet",t:"util",e:"v",note:"Foxes are a new pet family in Forever"},
+ {n:"Bestial Wrath",g:"Aspects & Pet",t:"def",e:"v",note:"Beast Mastery talent ability"},
+ {n:"Feign Death",g:"Utility",t:"def",e:"f",note:"Survival Tactics (formerly Trap Mastery) improves its hit chance"},
+ {n:"Disengage",g:"Utility",t:"util",e:"f",note:"Threat reduction effect doubled"},
+ {n:"Deterrence",g:"Utility",t:"def",e:"f",note:"Survivalist's Discipline talent reduces its cooldown"},
+ {n:"Freezing Trap",g:"Traps",t:"cc",e:"v",note:"Traps now work in combat — shared 30s cooldown"},
+ {n:"Frost Trap",g:"Traps",t:"cc",e:"v",note:"Frost traps have their own cooldown, separate from Fire traps"},
+]},
+Rogue:{icon:"🗡",specs:["Assassination","Combat","Subtlety"],abilities:[
+ {n:"Stealth",g:"Stealth & Control",t:"util",e:"v"},
+ {n:"Garrote",g:"Stealth & Control",t:"cc",e:"f",note:"Dirty Deeds: usable even when not behind the target"},
+ {n:"Cheap Shot",g:"Stealth & Control",t:"cc",e:"v"},
+ {n:"Ambush",g:"Stealth & Control",t:"dmg",e:"f",note:"Cutthroat talent can let Ambush work without Stealth"},
+ {n:"Sap",g:"Stealth & Control",t:"cc",e:"f",note:"No longer breaks Stealth; Dirty Tricks cuts its energy cost"},
+ {n:"Distract",g:"Stealth & Control",t:"util",e:"f",note:"Also reduces affected enemies' Stealth detection for 10s"},
+ {n:"Pickpocket",g:"Stealth & Control",t:"util",e:"f",note:"Usable from Stealth"},
+ {n:"Camouflage",g:"Stealth & Control",t:"util",e:"f",note:"Moved up to row 1 of Subtlety"},
+ {n:"Gouge",g:"Stealth & Control",t:"cc",e:"f",note:"Improved Gouge moved to Assassination row 1"},
+ {n:"Blind",g:"Stealth & Control",t:"cc",e:"f",note:"Dirty Tricks reduces its energy cost"},
+ {n:"Kick",g:"Stealth & Control",t:"cc",e:"v",note:"Interrupt"},
+ {n:"Expose Armor",g:"Stealth & Control",t:"util",e:"f",note:"Armor reduction buffed; refunds combo points at 5 points"},
+ {n:"Sinister Strike",g:"Damage",t:"dmg",e:"f",note:"Quietus boosts it below 35% target health"},
+ {n:"Backstab",g:"Damage",t:"dmg",e:"f",note:"Puncturing Wounds and Aggression now support Backstab builds"},
+ {n:"Hemorrhage",g:"Damage",t:"dmg",e:"f",note:"Dagger attacker; boosts your Rupture damage for 15s"},
+ {n:"Ghostly Strike",g:"Damage",t:"dmg",e:"f",note:"Damage increased while a dagger is equipped"},
+ {n:"Eviscerate",g:"Damage",t:"dmg",e:"f",note:"Improved Eviscerate moved to row 1; Flawless Execution cuts its cost"},
+ {n:"Rupture",g:"Damage",t:"dmg",e:"f",note:"Thousand Cuts reduces the cost of Hemorrhage/Backstab per tick"},
+ {n:"Kidney Shot",g:"Damage",t:"cc",e:"f",note:"Improved Kidney Shot now applies to your attacks and poisons"},
+ {n:"Blade Flurry",g:"Damage",t:"dmg",e:"f",note:"Combat's cleave attack"},
+ {n:"Slice and Dice",g:"Defense & Mobility",t:"def",e:"f"},
+ {n:"Vanish",g:"Defense & Mobility",t:"def",e:"v"},
+ {n:"Evasion",g:"Defense & Mobility",t:"def",e:"f",note:"Endurance talent reduces its cooldown"},
+ {n:"Sprint",g:"Defense & Mobility",t:"util",e:"f",note:"Endurance talent reduces its cooldown"},
+ {n:"Feint",g:"Defense & Mobility",t:"def",e:"f",note:"Threat reduction doubled"},
+ {n:"Cold Blood",g:"Defense & Mobility",t:"def",e:"f",note:"Moved to the 16-pt gold medal talent"},
+ {n:"Premeditation",g:"Defense & Mobility",t:"util",e:"f",note:"Moved to the 16-pt gold medal; duration now 20 seconds"},
+ {n:"Adrenaline Rush",g:"Defense & Mobility",t:"def",e:"v",note:"Combat talent ability"},
+ {n:"Instant Poison",g:"Poisons",t:"util",e:"f",note:"All poisons gained more charges; stack with temporary enchants"},
+ {n:"Deadly Poison",g:"Poisons",t:"util",e:"f",note:"Stacks with temporary enchants like Windfury Weapon"},
+ {n:"Crippling Poison",g:"Poisons",t:"util",e:"f"},
+ {n:"Mind-Numbing Poison",g:"Poisons",t:"util",e:"f"},
+ {n:"Pick Lock",g:"Utility",t:"util",e:"v"},
+ {n:"Disarm Trap",g:"Utility",t:"util",e:"v"},
+]}
+,Priest:{icon:"✚",specs:["Discipline","Holy","Shadow"],abilities:[
+ {n:"Flash Heal",g:"Holy & Discipline",t:"heal",e:"f"},
+ {n:"Heal",g:"Holy & Discipline",t:"heal",e:"f"},
+ {n:"Lesser Heal",g:"Holy & Discipline",t:"heal",e:"f"},
+ {n:"Greater Heal",g:"Holy & Discipline",t:"heal",e:"f"},
+ {n:"Prayer of Healing",g:"Holy & Discipline",t:"heal",e:"f",note:"Now heals the target's whole party and their pets"},
+ {n:"Holy Fire",g:"Holy & Discipline",t:"dmg",e:"f",note:"Power in Light boosts Smite vs Holy Fire targets"},
+ {n:"Holy Nova",g:"Holy & Discipline",t:"dmg",e:"f",note:"Searing Light can make it cost no mana after Holy Fire crits"},
+ {n:"Renew",g:"Holy & Discipline",t:"heal",e:"f",note:"Multiple priests' Reews now stack on one target"},
+ {n:"Regeneration",g:"Holy & Discipline",t:"heal",e:"v"},
+ {n:"Power Word: Shield",g:"Holy & Discipline",t:"def",e:"f",note:"Soul Warding (16-pt) reduces its cooldown and mana cost"},
+ {n:"Divine Spirit",g:"Holy & Discipline",t:"def",e:"f",note:"Now baseline at level 30"},
+ {n:"Power Word: Fortitude",g:"Holy & Discipline",t:"def",e:"f",note:"Its improvement talent is now baseline"},
+ {n:"Inner Fire",g:"Holy & Discipline",t:"def",e:"f",note:"Improved Inner Fire now also increases charges"},
+ {n:"Smite",g:"Holy & Discipline",t:"dmg",e:"f"},
+ {n:"Shadow Word: Pain",g:"Shadow",t:"dmg",e:"v"},
+ {n:"Shadow Word: Death",g:"Shadow",t:"dmg",e:"f",note:"Now baseline at level 32: 15s CD; you take 10% max health if it doesn't kill"},
+ {n:"Mind Flay",g:"Shadow",t:"dmg",e:"f",note:"Improved Mind Flay increases its damage and range"},
+ {n:"Mind Blast",g:"Shadow",t:"dmg",e:"v"},
+ {n:"Devouring Plague",g:"Shadow",t:"dmg",e:"f",note:"Now baseline at level 20 for all priests"},
+ {n:"Vampiric Embrace",g:"Shadow",t:"def",e:"f",note:"Moved to the 16-pt gold medal: 30s duration, 1-min cooldown"},
+ {n:"Shadowform",g:"Shadow",t:"def",e:"f",note:"All non-healing spells castable; Shadow spells cost 50% less mana"},
+ {n:"Silence",g:"Shadow",t:"cc",e:"f",note:"No longer requires Improved Psychic Scream"},
+ {n:"Psychic Scream",g:"Shadow",t:"cc",e:"f",note:"Improved Psychic Scream now requires Blackout"},
+ {n:"Fear Ward",g:"Utility",t:"def",e:"f",note:"Now available to all priests at level 20, regardless of race"},
+ {n:"Dispel Magic",g:"Utility",t:"util",e:"v"},
+ {n:"Fade",g:"Utility",t:"def",e:"f",note:"Threat reduction effect doubled"},
+ {n:"Shadow Protection",g:"Utility",t:"def",e:"v"},
+ {n:"Resurrection",g:"Utility",t:"util",e:"v"}
+]},
+Mage:{icon:"✦",specs:["Arcane","Fire","Frost"],abilities:[
+ {n:"Fireball",g:"Fire",t:"dmg",e:"v"},
+ {n:"Pyroblast",g:"Fire",t:"dmg",e:"f",note:"Heating Up talent cuts its cast time on crits"},
+ {n:"Fire Blast",g:"Fire",t:"dmg",e:"f",note:"Wake of Fire (formerly Improved Fire Blast) reduces its cooldown"},
+ {n:"Scorch",g:"Fire",t:"dmg",e:"f",note:"Incineration improves its critical strike chance"},
+ {n:"Flamestrike",g:"Fire",t:"dmg",e:"v"},
+ {n:"Frostbolt",g:"Frost",t:"dmg",e:"v"},
+ {n:"Frost Nova",g:"Frost",t:"cc",e:"v"},
+ {n:"Cone of Cold",g:"Frost",t:"cc",e:"f",note:"Duration decreased (anti-kiting change)"},
+ {n:"Blizzard",g:"Frost",t:"dmg",e:"f",note:"Improved Blizzard slow now caps at 40%"},
+ {n:"Ice Block",g:"Frost",t:"def",e:"f",note:"Moved to the 16-pt gold medal"},
+ {n:"Cold Snap",g:"Frost",t:"util",e:"f",note:"Moved to the 21-pt gold medal; cooldown now 10 minutes"},
+ {n:"Water Elemental",g:"Frost",t:"util",e:"v",note:"Frost talent pet"},
+ {n:"Arcane Missiles",g:"Arcane",t:"dmg",e:"f",note:"Missile Barrage can make the next cast channel twice as fast and free"},
+ {n:"Arcane Explosion",g:"Arcane",t:"dmg",e:"f",note:"Arcane Impact improves Arcane critical strike chance"},
+ {n:"Arcane Power",g:"Arcane",t:"def",e:"f",note:"Now requires Presence of Mind as a prerequisite"},
+ {n:"Presence of Mind",g:"Arcane",t:"def",e:"f"},
+ {n:"Arcane Intellect",g:"Arcane",t:"def",e:"v"},
+ {n:"Counterspell",g:"Utility",t:"cc",e:"f",note:"1 point in Improved Counterspell now always gives a short silence"},
+ {n:"Polymorph",g:"Utility",t:"cc",e:"f"},
+ {n:"Remove Curse",g:"Utility",t:"util",e:"v"},
+ {n:"Invisibility",g:"Utility",t:"util",e:"v"},
+ {n:"Blink",g:"Utility",t:"util",e:"v"},
+ {n:"Slow Fall",g:"Utility",t:"util",e:"v"},
+ {n:"Frost Armor",g:"Utility",t:"def",e:"v"},
+ {n:"Mage Armor",g:"Utility",t:"def",e:"f",note:"Mana regeneration from Spirit increased"},
+ {n:"Mana Shield",g:"Utility",t:"def",e:"f",note:"Arcane Shielding improves it and Mage Armor resistances"},
+ {n:"Teleport: Stormwind",g:"Utility",t:"util",e:"v",note:"Other city teleports/portals exist too"},
+ {n:"Teleport: Orgrimmar",g:"Utility",t:"util",e:"v"}
+]},
+Warlock:{icon:"👁",specs:["Affliction","Demonology","Destruction"],abilities:[
+ {n:"Shadow Bolt",g:"Affliction",t:"dmg",e:"f",note:"Nightfall procs instant casts; Decimation boosts it below 35% HP"},
+ {n:"Corruption",g:"Affliction",t:"dmg",e:"f",note:"Improved Corruption now adds up to 10% damage"},
+ {n:"Curse of Agony",g:"Affliction",t:"dmg",e:"f",note:"Now a Bane — only one Bane per warlock per target"},
+ {n:"Curse of Doom",g:"Affliction",t:"dmg",e:"f",note:"Now a Bane — only one Bane per warlock per target"},
+ {n:"Siphon Life",g:"Affliction",t:"dmg",e:"f"},
+ {n:"Drain Life",g:"Affliction",t:"dmg",e:"f",note:"Improved Drains boosts it up to 20%"},
+ {n:"Drain Soul",g:"Affliction",t:"dmg",e:"f",note:"Progressive chance per tick to grant a Soul Shard"},
+ {n:"Drain Mana",g:"Affliction",t:"dmg",e:"f"},
+ {n:"Life Tap",g:"Affliction",t:"util",e:"f",note:"Now scales with Spirit"},
+ {n:"Health Funnel",g:"Demonology",t:"heal",e:"f",note:"Improved: up to 100% threat reduction, works at any pet health"},
+ {n:"Imp",g:"Demonology",t:"util",e:"v",note:"Pets now scale with their summoner's stats"},
+ {n:"Voidwalker",g:"Demonology",t:"def",e:"v",note:"Tank pet; taunts and holds threat"},
+ {n:"Succubus",g:"Demonology",t:"util",e:"v"},
+ {n:"Felhunter",g:"Demonology",t:"util",e:"v",note:"Devour Magic, Spell Lock, Tainted Blood"},
+ {n:"Immolate",g:"Destruction",t:"dmg",e:"f",note:"Aftermath boosts its initial damage up to 50%"},
+ {n:"Conflagrate",g:"Destruction",t:"dmg",e:"f",note:"Moved to the 16-pt gold medal; Aftermath can daze targets"},
+ {n:"Rain of Fire",g:"Destruction",t:"dmg",e:"f",note:"Channelled AoE; intensity talent helps resistances"},
+ {n:"Hellfire",g:"Destruction",t:"dmg",e:"f",note:"Self-damage AoE; intensity talent helps"},
+ {n:"Searing Pain",g:"Destruction",t:"dmg",e:"f",note:"Agonizing Flames improves its crit chance; low threat"},
+ {n:"Soul Fire",g:"Destruction",t:"dmg",e:"f",note:"Decimation talent reduces its cooldown by up to 90%"},
+ {n:"Shadowburn",g:"Destruction",t:"dmg",e:"f",note:"Shadow and Flame talent: refunds a Soul Shard, boosts Fire damage"},
+ {n:"Curse of Exhaustion",g:"Curses & Control",t:"cc",e:"f",note:"Now the 16-pt gold medal; 30% movement slow"},
+ {n:"Curse of Tongues",g:"Curses & Control",t:"cc",e:"v"},
+ {n:"Curse of Recklessness",g:"Curses & Control",t:"cc",e:"v"},
+ {n:"Curse of Weakness",g:"Curses & Control",t:"cc",e:"f",note:"Its improvement talent was removed"},
+ {n:"Curse of the Elements",g:"Curses & Control",t:"def",e:"f",note:"Now applies to all magic damage"},
+ {n:"Fear",g:"Curses & Control",t:"cc",e:"v"},
+ {n:"Howl of Terror",g:"Curses & Control",t:"cc",e:"v"},
+ {n:"Seduction",g:"Curses & Control",t:"cc",e:"v",note:"Succubus pet ability"},
+ {n:"Create Healthstone",g:"Utility",t:"util",e:"f",note:"Improved Healthstone talent was removed"},
+ {n:"Firestone",g:"Utility",t:"util",e:"f",note:"Weapon imbue: +Fire damage and crit chance; stacks with temporary enchants"},
+ {n:"Spellstone",g:"Utility",t:"util",e:"f",note:"Weapon imbue: +Shadow damage and spell haste; stacks with temporary enchants"},
+ {n:"Soulstone",g:"Utility",t:"util",e:"v"},
+ {n:"Ritual of Summoning",g:"Utility",t:"util",e:"v"}
+]},
+Shaman:{icon:"🌊",specs:["Elemental Combat","Enhancement","Restoration"],abilities:[
+ {n:"Lightning Bolt",g:"Elemental Combat",t:"dmg",e:"f",note:"Rank 4+ cast time reduced to 2.5s"},
+ {n:"Chain Lightning",g:"Elemental Combat",t:"dmg",e:"f",note:"All ranks now cast in 2s"},
+ {n:"Flame Shock",g:"Elemental Combat",t:"dmg",e:"f",note:"Call of Flame boosts it"},
+ {n:"Frost Shock",g:"Elemental Combat",t:"cc",e:"f",note:"Damage + movement slow"},
+ {n:"Earth Shock",g:"Elemental Combat",t:"dmg",e:"f",note:"Stormstrike boosts its damage"},
+ {n:"Lightning Shield",g:"Elemental Combat",t:"def",e:"f",note:"Shamanistic Focus talent cuts its mana cost"},
+ {n:"Stormstrike",g:"Enhancement",t:"dmg",e:"f",note:"Moved to the 16-pt gold medal; cooldown reduced to 8s"},
+ {n:"Rockbiter Weapon",g:"Enhancement",t:"dmg",e:"f",note:"Imbue now lasts 60 minutes; stacks with temporary enchants"},
+ {n:"Flametongue Weapon",g:"Enhancement",t:"dmg",e:"f",note:"Imbue now lasts 60 minutes"},
+ {n:"Frostbrand Weapon",g:"Enhancement",t:"dmg",e:"f",note:"Imbue now lasts 60 minutes"},
+ {n:"Windfury Weapon",g:"Enhancement",t:"dmg",e:"f",note:"Imbue now lasts 60 minutes; conflicts with Windfury Totem"},
+ {n:"Ghost Wolf",g:"Enhancement",t:"util",e:"f",note:"Improved Ghost Wolf: usable indoors; rank 2 is instant"},
+ {n:"Healing Wave",g:"Restoration",t:"heal",e:"f",note:"Healing Way talent boosts it"},
+ {n:"Lesser Healing Wave",g:"Restoration",t:"heal",e:"v"},
+ {n:"Chain Heal",g:"Restoration",t:"heal",e:"f"},
+ {n:"Earth Shield",g:"Restoration",t:"heal",e:"v"},
+ {n:"Reincarnation",g:"Restoration",t:"util",e:"f",note:"Improved Reincarnation now also increases max health"},
+ {n:"Healing Stream Totem",g:"Totems",t:"heal",e:"f",note:"Restorative Totems bonus doubled; buff totems now last 5 min"},
+ {n:"Mana Tide Totem",g:"Totems",t:"util",e:"f",note:"Moved to the 16-pt gold medal"},
+ {n:"Strength of Earth Totem",g:"Totems",t:"def",e:"v",note:"Enhancing Totems is now baseline"},
+ {n:"Grace of Air Totem",g:"Totems",t:"def",e:"v",note:"Windfury/Flametongue Totem cannot stack with it"},
+ {n:"Tremor Totem",g:"Totems",t:"cc",e:"v",note:"Removes fear effects from the group"},
+ {n:"Earthbind Totem",g:"Totems",t:"cc",e:"f",note:"Earthbound (21-pt) also immobilizes nearby targets for 5s"},
+ {n:"Poison Cleansing Totem",g:"Totems",t:"heal",e:"v"},
+ {n:"Disease Cleansing Totem",g:"Totems",t:"heal",e:"v"},
+ {n:"Fire Resistance Totem",g:"Totems",t:"def",e:"f",note:"Resistance totems now buff the whole raid"},
+ {n:"Frost Resistance Totem",g:"Totems",t:"def",e:"f",note:"Resistance totems now buff the whole raid"},
+ {n:"Shadow Resistance Totem",g:"Totems",t:"def",e:"f",note:"Resistance totems now buff the whole raid"},
+ {n:"Nature Resistance Totem",g:"Totems",t:"def",e:"f",note:"Resistance totems now buff the whole raid"},
+ {n:"Water Walking",g:"Utility",t:"util",e:"v"},
+ {n:"Water Breathing",g:"Utility",t:"util",e:"v"}
+]},
+Druid:{icon:"🌙",specs:["Balance","Feral Combat","Restoration"],abilities:[
+ {n:"Cat Form",g:"Forms",t:"util",e:"v"},
+ {n:"Bear Form",g:"Forms",t:"def",e:"v"},
+ {n:"Dire Bear Form",g:"Forms",t:"def",e:"f",note:"Swipe is usable in it"},
+ {n:"Travel Form",g:"Forms",t:"util",e:"v"},
+ {n:"Aquatic Form",g:"Forms",t:"util",e:"v"},
+ {n:"Moonkin Form",g:"Forms",t:"def",e:"f",note:"All non-healing spells castable; Omen of Clarity procs twice as often"},
+ {n:"Prowl",g:"Forms",t:"util",e:"v",note:"Cat Form stealth"},
+ {n:"Wrath",g:"Balance",t:"dmg",e:"f",note:"Redesigned: much cheaper mana, lower damage; never consumes Omen of Clarity"},
+ {n:"Moonfire",g:"Balance",t:"dmg",e:"f",note:"Improved Moonfire now costs only 2 points"},
+ {n:"Starfire",g:"Balance",t:"dmg",e:"f",note:"Eclipse talent reduces its cast time after Wrath"},
+ {n:"Hurricane",g:"Balance",t:"dmg",e:"f",note:"Cooldown removed"},
+ {n:"Entangling Roots",g:"Balance",t:"cc",e:"f",note:"Now castable indoors"},
+ {n:"Thorns",g:"Balance",t:"def",e:"f",note:"Now scales with spell power"},
+ {n:"Faerie Fire",g:"Balance",t:"cc",e:"f",note:"Castable in Bear/Cat/Dire Bear forms; 6s cooldown"},
+ {n:"Nature's Grasp",g:"Balance",t:"util",e:"f",note:"Now baseline at level 10; castable while shapeshifted and indoors"},
+ {n:"Omen of Clarity",g:"Balance",t:"util",e:"f",note:"Now baseline at level 20"},
+ {n:"Barkskin",g:"Balance",t:"def",e:"f",note:"Now usable while shapeshifted"},
+ {n:"Mark of the Wild",g:"Balance",t:"def",e:"f",note:"Improved Mark of the Wild is now baseline"},
+ {n:"Claw",g:"Feral Combat",t:"dmg",e:"f",note:"Damage increased significantly"},
+ {n:"Shred",g:"Feral Combat",t:"dmg",e:"f",note:"Shredding Attacks reduces its energy cost"},
+ {n:"Swipe",g:"Feral Combat",t:"dmg",e:"f",note:"Bear/Dire Bear only; strikes 3 targets; now scales with AP"},
+ {n:"Rip",g:"Feral Combat",t:"dmg",e:"v"},
+ {n:"Rake",g:"Feral Combat",t:"dmg",e:"f",note:"Now gains increased damage from Attack Power"},
+ {n:"Ferocious Bite",g:"Feral Combat",t:"dmg",e:"v"},
+ {n:"Bash",g:"Feral Combat",t:"cc",e:"f",note:"Brutal Impact now reduces its cooldown"},
+ {n:"Demoralizing Roar",g:"Feral Combat",t:"def",e:"f",note:"Now tuned to match Demoralizing Shout"},
+ {n:"Enrage",g:"Feral Combat",t:"def",e:"f",note:"Now generates 10 initial Rage"},
+ {n:"Frenzied Regeneration",g:"Feral Combat",t:"def",e:"f",note:"Now heals 100% of max health over its duration"},
+ {n:"Growl",g:"Feral Combat",t:"cc",e:"f",note:"Taunt; cooldown now matches Warrior Taunt"},
+ {n:"Cower",g:"Feral Combat",t:"util",e:"f",note:"Threat reduction effect doubled"},
+ {n:"Charge",g:"Feral Combat",t:"util",e:"v",note:"Feral Charge talent adds a Cat Form version (30s CD, no immobilize)"},
+ {n:"Healing Touch",g:"Restoration",t:"heal",e:"f",note:"Naturalist (formerly Improved Healing Touch) boosts it"},
+ {n:"Regrowth",g:"Restoration",t:"heal",e:"f",note:"Mana cost reduced significantly"},
+ {n:"Rejuvenation",g:"Restoration",t:"heal",e:"f",note:"Gift of the Earthmother reduces its GCD"},
+ {n:"Tranquility",g:"Restoration",t:"heal",e:"f",note:"Improved Tranquility now also cuts its cooldown by up to 60%"},
+ {n:"Rebirth",g:"Restoration",t:"util",e:"v",note:"In-combat battle resurrection — verify alongside the new Revive"}
+]}
+};
+
+var UNIVERSAL=[
+ {n:"Hearthstone",g:"Universal",t:"util",e:"v",note:"Returns you to your hearth location — cast time, no combat"},
+ {n:"Healing Potion",g:"Universal",t:"heal",e:"v",note:"Consumable — replace with your own potion name"},
+ {n:"Mount (name yours)",g:"Universal",t:"util",e:"q",note:"Placeholder — replace with your mount's exact name; requires riding training"}
+];
+
+var TEMPLATES=[
+{group:"Universal",name:"Mount / Dismount",
+ desc:"Casts your mount when outdoors. Replace YOUR_MOUNT with the exact mount name (riding training required). For one-key mount/dismount, add a /dismount line and test it in game.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'YOUR_MOUNT',conds:['outdoors']}]}
+ ]}},
+{group:"Universal",name:"Mouseover heal",
+ desc:"Heals the unit under your cursor if friendly and alive; otherwise heals your target. Replace YOUR_HEAL_SPELL with a spell from your palette.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'YOUR_HEAL_SPELL',conds:['@mouseover','help','nodead']},{text:'YOUR_HEAL_SPELL',conds:[]}]}
+ ]}},
+{group:"Universal",name:"Mouseover attack",
+ desc:"Hits the unit under your cursor if hostile; otherwise hits your target. Replace YOUR_DAMAGE_SPELL.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'YOUR_DAMAGE_SPELL',conds:['@mouseover','harm','nodead']},{text:'YOUR_DAMAGE_SPELL',conds:[]}]}
+ ]}},
+{group:"Universal",name:"Help / Harm",
+ desc:"One button: heals friendly targets, damages hostile ones. Replace both placeholders.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'YOUR_HEAL_SPELL',conds:['help']},{text:'YOUR_DAMAGE_SPELL',conds:['harm']}]}
+ ]}},
+{group:"Universal",name:"Multi-modifier mouseover",
+ desc:"Four spells on one button: shift / ctrl / alt + bare mouseover. Replace SPELL_A, SPELL_B, SPELL_C and SPELL_DEFAULT; drop a clause if you go over 255 characters.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'SPELL_A',conds:['mod:shift','@mouseover']},{text:'SPELL_B',conds:['mod:ctrl','@mouseover']},{text:'SPELL_C',conds:['mod:alt','@mouseover']},{text:'SPELL_DEFAULT',conds:[]}]}
+ ]}},
+{group:"Universal",name:"Focus cast",
+ desc:"Casts on your focus target, falling back to mouseover. Note: @focus is a retail-era unit — verify it works on the Forever client before relying on it.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'YOUR_FOCUS_SPELL',conds:['@focus','harm','nodead']},{text:'YOUR_FOCUS_SPELL',conds:['@mouseover','harm','nodead']}]}
+ ]}},
+{group:"Universal",name:"Base heal (alt = self)",
+ desc:"Alt = cast on yourself; otherwise mouseover, then your target's target, then your target. Replace YOUR_HEAL_SPELL.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'YOUR_HEAL_SPELL',conds:['mod:alt','@player']},{text:'YOUR_HEAL_SPELL',conds:['@mouseover','help','nodead']},{text:'YOUR_HEAL_SPELL',conds:['@targettarget','help','nodead']},{text:'YOUR_HEAL_SPELL',conds:[]}]}
+ ]}},
+{group:"Universal",name:"Cancel cast before recast",
+ desc:"/stopcasting cancels whatever you are casting so this spell goes out immediately. Verify /stopcasting behaviour on the 1.12-era client.",
+ st:{showtooltip:true,lines:[
+  {cmd:'stopcasting',clauses:[]},
+  {cmd:'cast',clauses:[{text:'YOUR_CHANNEL_SPELL',conds:[]}]}
+ ]}},
+{group:"Universal",name:"Cancel aura + reapply",
+ desc:"Strips a buff then reapplies it. Verify /cancelaura support on the Forever client.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cancelaura',clauses:[],arg:'YOUR_BUFF'},
+  {cmd:'cast',clauses:[{text:'YOUR_BUFF',conds:[]}]}
+ ]}},
+{group:"Universal",name:"Trinket + spell sync",
+ desc:"/use 13 (top trinket) is off the global cooldown, so trinket and spell fire together on one press. Swap 13 for 14 (bottom trinket).",
+ st:{showtooltip:true,lines:[
+  {cmd:'use',clauses:[],slot:'13'},
+  {cmd:'cast',clauses:[{text:'YOUR_TRINKET_SPELL',conds:[]}]}
+ ]}},
+{group:"Class — Warrior",name:"Charge opener",
+ desc:"Charge closes the gap, Mortal Strike follows, auto-attack starts. If Charge eats the global cooldown on your build, split it across two key presses.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'Charge',conds:[]}]},
+  {cmd:'cast',clauses:[{text:'Mortal Strike',conds:[]}]},
+  {cmd:'startattack',clauses:[]}
+ ]}},
+{group:"Class — Rogue",name:"Stealth opener (2 presses)",
+ desc:"Press 1 in Stealth lands Cheap Shot; press 2 at 5 combo points finishes with Eviscerate. Forever change: Sap no longer breaks Stealth, so Sap then Premeditation then opener is now a real option.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'Cheap Shot',conds:['stealth']},{text:'Eviscerate',conds:[]}]}
+ ]}},
+{group:"Class — Rogue",name:"Kick interrupt",
+ desc:"Kicks mouseover first, then focus, then your current target. @focus is flagged verify for Forever.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'Kick',conds:['@mouseover','harm','nodead']},{text:'Kick',conds:['@focus','harm','nodead']},{text:'Kick',conds:['harm','nodead']}]}
+ ]}},
+{group:"Class — Mage",name:"Counterspell mouseover",
+ desc:"Counterspell the unit under your cursor, or your target if nothing is under it. One point in Improved Counterspell now always gives a short silence.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'Counterspell',conds:['@mouseover','harm','nodead']},{text:'Counterspell',conds:['harm','nodead']}]}
+ ]}},
+{group:"Class — Hunter",name:"Feign Death + Mend Pet",
+ desc:"Drops threat and combat, then heals your pet. If Feign Death is on the global cooldown in your build, split it across two presses. Reminder: traps now work in combat on a shared 30s cooldown.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'Feign Death',conds:[]}]},
+  {cmd:'cast',clauses:[{text:'Mend Pet',conds:[]}]}
+ ]}},
+{group:"Class — Druid",name:"Root mouseover",
+ desc:"Roots the unit under your cursor, or your target. Forever change: Entangling Roots is now castable indoors, and the Overgrowth talent allows up to 3 roots at once.",
+ st:{showtooltip:true,lines:[
+  {cmd:'cast',clauses:[{text:'Entangling Roots',conds:['@mouseover','harm','nodead']},{text:'Entangling Roots',conds:['harm','nodead']}]}
+ ]}}
+];
+
+var CONDS=[
+ ['@mouseover','unit under the cursor',''],
+ ['@focus','focus target','retail-era unit &mdash; verify in Forever'],
+ ['@targettarget','your target&rsquo;s target',''],
+ ['@pet','your pet',''],
+ ['modifier:shift','Shift is held',''],
+ ['modifier:ctrl','Ctrl is held',''],
+ ['modifier:alt','Alt is held',''],
+ ['nomod','no modifier is held',''],
+ ['button:1','left mouse button',''],
+ ['button:2','right mouse button',''],
+ ['help','target is friendly',''],
+ ['harm','target is hostile',''],
+ ['exists','target exists',''],
+ ['dead','target is dead',''],
+ ['combat','you are in combat',''],
+ ['nocombat','you are not in combat',''],
+ ['stealth','you are in stealth (or Prowl)',''],
+ ['mounted','you are mounted',''],
+ ['channeling','you are casting / channeling','retail-era conditional &mdash; verify in Forever']
+];
+
+var COMMANDS=[
+ ['cast','/cast &mdash; use a spell (with conditions)'],
+ ['use','/use &mdash; use an item or trinket slot'],
+ ['castsequence','/castsequence &mdash; cast spells in order'],
+ ['startattack','/startattack &mdash; start auto-attack'],
+ ['stopattack','/stopattack &mdash; stop auto-attack'],
+ ['stopcasting','/stopcasting &mdash; cancel current cast'],
+ ['target','/target &mdash; target a unit by name'],
+ ['targetenemy','/targetenemy &mdash; auto-target an enemy'],
+ ['focus','/focus &mdash; set a focus target'],
+ ['assist','/assist &mdash; assist a player'],
+ ['equip','/equip &mdash; equip an item'],
+ ['cancelaura','/cancelaura &mdash; remove a buff'],
+ ['petattack','/petattack &mdash; pet attacks your target'],
+ ['petfollow','/petfollow &mdash; pet follows you'],
+ ['petstay','/petstay &mdash; pet holds position'],
+ ['dismount','/dismount &mdash; dismount'],
+ ['sit','/sit &mdash; sit / stand']
+];
+
+var LS_KEY='***';
+var state={showtooltip:true,lines:[newLine('cast')]};
+var active=0;
+var lib=[];
+
+function newLine(cmd){return{cmd:cmd||'cast',clauses:[{text:'',conds:[]}],slot:'13',seqText:'',reset:'target',arg:'',tConds:[]};}
+
+function flash(msg){$('paletteflash').textContent=msg;clearTimeout(flash._t);flash._t=setTimeout(function(){$('paletteflash').textContent='';},2500);}
+
+function classObj(){return CLASSES[$('classsel').value]||CLASSES[Object.keys(CLASSES)[0]];}
+
+function currentAbilities(){
+  var cls=classObj(),spec=$('specsel').value,search=$('abilsearch').value.trim().toLowerCase();
+  var groups=new Map();
+  function push(a){
+    if(search&&a.n.toLowerCase().indexOf(search)<0)return;
+    if(!groups.has(a.g))groups.set(a.g,[]);
+    groups.get(a.g).push(a);
+  }
+  for(var i=0;i<cls.abilities.length;i++){
+    var a=cls.abilities[i];
+    if(spec!=='All specs'&&a.g!=='All specs'&&a.g!==spec&&cls.specs.indexOf(a.g)>=0)continue;
+    push(a);
+  }
+  for(var j=0;j<UNIVERSAL.length;j++)push(UNIVERSAL[j]);
+  return groups;
+}
+
+function renderPalette(){
+  var el=$('palette');el.innerHTML='';
+  var groups=currentAbilities();
+  groups.forEach(function(list,gname){
+    var h=document.createElement('h3');h.textContent=gname;el.appendChild(h);
+    list.forEach(function(a){
+      var b=document.createElement('button');b.className='abtn';b.type='button';
+      var nm=document.createElement('span');nm.className='nm';nm.textContent=a.n;
+      var e=ERA[a.e]||ERA.v;
+      var be=document.createElement('span');be.className='badge '+e[1];be.textContent=e[0];
+      var bt=document.createElement('span');bt.className='badge b-'+a.t;bt.textContent=a.t;
+      b.appendChild(nm);b.appendChild(be);b.appendChild(bt);
+      if(a.note)b.title=a.note;
+      b.onclick=function(){pickAbility(a.n);};
+      el.appendChild(b);
+    });
+  });
+}
+
+function pickAbility(name){
+  var ln=state.lines[active];
+  if(!ln||ln.cmd!=='cast'){ln=newLine('cast');state.lines.push(ln);active=state.lines.length-1;}
+  else{
+    var last=ln.clauses[ln.clauses.length-1];
+    if(last&&!last.text.trim()){last.text=name;render();return;}
+  }
+  ln.clauses.push({text:name,conds:[]});
+  render();
+  flash('Added "'+name+'" to line '+(active+1)+'.');
+}
+
+function onClassChange(){
+  var cls=classObj(),sel=$('specsel');sel.innerHTML='';
+  var o0=document.createElement('option');o0.value='All specs';o0.textContent='All specs';sel.appendChild(o0);
+  cls.specs.forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);});
+  renderPalette();
+}
+
+function addLine(){state.lines.push(newLine('cast'));active=state.lines.length-1;render();}
+function removeLine(i,e){if(e)e.stopPropagation();if(state.lines.length<=1)return;state.lines.splice(i,1);if(active>=state.lines.length)active=state.lines.length-1;render();}
+function clearAll(){state.lines=[newLine('cast')];active=0;render();}
+function setCmd(i,cmd){state.lines[i].cmd=cmd;active=i;if(cmd!=='cast'&&cmd!=='use')state.lines[i].clauses=[{text:'',conds:[]}];render();}
+
+function condOptions(){
+  return CONDS.map(function(c){
+    var warn=c[2]?' \u26a0 verify in Forever':'';
+    return '<option value="'+esc(c[0])+'" title="'+c[2]+'">'+esc(c[1])+warn+'</option>';
+  }).join('');
+}
+
+function renderBuilder(){
+  var el=$('lines');el.innerHTML='';
+  state.lines.forEach(function(ln,i){
+    var card=document.createElement('div');
+    card.className='linecard'+(i===active?' active':'');
+    card.onclick=function(){active=i;renderBuilder();};
+    var head=document.createElement('div');head.className='linehead';
+    head.innerHTML='<span class="linenum">'+(i+1)+'</span>';
+    var cs=document.createElement('select');cs.className='cmdselect';cs.onclick=function(e){e.stopPropagation();};
+    cs.innerHTML=COMMANDS.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===ln.cmd?' selected':'')+'>'+c[1]+'</option>';}).join('');
+    cs.onchange=function(){setCmd(i,this.value);};
+    head.appendChild(cs);
+    if(state.lines.length>1){
+      var rb=document.createElement('button');rb.className='delbtn';rb.textContent='remove line';rb.onclick=function(e){removeLine(i,e);};
+      head.appendChild(rb);
+    }
+    card.appendChild(head);
+
+    var body=document.createElement('div');
+
+    if(ln.cmd==='cast'||ln.cmd==='use'){
+      ln.clauses.forEach(function(c,ci){
+        var row=document.createElement('div');row.className='clauseline';row.onclick=function(e){e.stopPropagation();};
+        var inp=document.createElement('input');inp.className='spellinput';
+        inp.placeholder=ln.cmd==='cast'?'spell name\u2026':'item name\u2026 (blank = trinket slot)';
+        inp.value=c.text;
+        inp.oninput=function(){c.text=this.value;render();};
+        row.appendChild(inp);
+        var tags=document.createElement('div');tags.className='tags';
+        c.conds.forEach(function(cd,di){
+          var t=document.createElement('span');t.className='tag';t.textContent=cd+' \u2715';t.title='click to remove';
+          t.onclick=function(e){e.stopPropagation();c.conds.splice(di,1);renderBuilder();render();};
+          tags.appendChild(t);
+        });
+        row.appendChild(tags);
+        var csel=document.createElement('select');csel.className='condselect';csel.onclick=function(e){e.stopPropagation();};
+        csel.innerHTML='<option value="">+ condition&hellip;</option>'+condOptions();
+        csel.onchange=function(){
+          if(!this.value)return;
+          c.conds.push(this.value);this.value='';renderBuilder();render();
+        };
+        row.appendChild(csel);
+        if(ln.clauses.length>1||c.conds.length||c.text){
+          var db=document.createElement('button');db.className='delbtn';db.textContent='\u2715';db.title='remove clause';
+          db.onclick=function(e){e.stopPropagation();ln.clauses.splice(ci,1);if(!ln.clauses.length)ln.clauses.push({text:'',conds:[]});renderBuilder();render();};
+          row.appendChild(db);
+        }
+        body.appendChild(row);
+      });
+      var ab=document.createElement('button');ab.textContent='+ clause';ab.onclick=function(e){e.stopPropagation();ln.clauses.push({text:'',conds:[]});renderBuilder();render();};
+      body.appendChild(ab);
+      if(ln.cmd==='use'){
+        var r2=document.createElement('div');r2.className='rowline';r2.onclick=function(e){e.stopPropagation();};
+        r2.innerHTML='<span class="tiny">Trinket slot:</span>';
+        var ss=document.createElement('select');
+        ['13','14'].forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s==='13'?'13 (top trinket)':'14 (bottom trinket)';if(s===ln.slot)o.selected=true;ss.appendChild(o);});
+        ss.onchange=function(){ln.slot=this.value;render();};
+        r2.appendChild(ss);
+        body.appendChild(r2);
+        body.insertAdjacentHTML('beforeend','<p class="linehint">A typed item name wins; with the name box empty the slot is used. <code class="k">/use 13</code> / <code class="k">/use 14</code>.</p>');
+      }
+    }
+    else if(ln.cmd==='castsequence'){
+      var si=document.createElement('input');si.style.width='100%';si.placeholder='Spell1, Spell2, Spell3';si.value=ln.seqText;si.onclick=function(e){e.stopPropagation();};
+      si.oninput=function(){ln.seqText=this.value;render();};
+      body.appendChild(si);
+      var r3=document.createElement('div');r3.className='rowline';r3.onclick=function(e){e.stopPropagation();};
+      r3.innerHTML='<span class="tiny">Reset:</span>';
+      var rs=document.createElement('select');
+      ['never','target','combat','modifier:shift','modifier:ctrl','modifier:alt','5','10','30','60','120','300'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;if(v===ln.reset)o.selected=true;rs.appendChild(o);});
+      rs.onchange=function(){ln.reset=this.value;render();};
+      r3.appendChild(rs);
+      body.appendChild(r3);
+      body.insertAdjacentHTML('beforeend','<p class="linehint">The sequence advances <b>even when a cast fails</b>, and macros cannot wait between steps &mdash; keep sequences short.</p>');
+    }
+    else if(ln.cmd==='targetenemy'){
+      var tags2=document.createElement('div');tags2.className='tags';tags2.onclick=function(e){e.stopPropagation();};
+      ln.tConds.forEach(function(cd,di){
+        var t=document.createElement('span');t.className='tag';t.textContent=cd+' \u2715';t.title='click to remove';
+        t.onclick=function(e){e.stopPropagation();ln.tConds.splice(di,1);renderBuilder();render();};
+        tags2.appendChild(t);
+      });
+      body.appendChild(tags2);
+      var csel2=document.createElement('select');csel2.onclick=function(e){e.stopPropagation();};
+      csel2.innerHTML='<option value="">+ condition&hellip;</option>'+condOptions();
+      csel2.onchange=function(){if(!this.value)return;ln.tConds.push(this.value);this.value='';renderBuilder();render();};
+      body.appendChild(csel2);
+      body.insertAdjacentHTML('beforeend','<p class="linehint">Each condition becomes its own <code class="k">[pair]</code> (OR). Typical: <code class="k">/targetenemy [dead][noexists]</code>.</p>');
+    }
+    else if(ln.cmd==='target'||ln.cmd==='focus'||ln.cmd==='assist'||ln.cmd==='equip'||ln.cmd==='cancelaura'){
+      var inp2=document.createElement('input');inp2.style.width='100%';
+      inp2.placeholder=ln.cmd==='target'?'unit name\u2026':ln.cmd==='focus'?'unit: target, mouseover, player\u2026':ln.cmd==='assist'?'player name\u2026':ln.cmd==='cancelaura'?'buff name to remove\u2026':'item name\u2026';
+      inp2.value=ln.arg;inp2.onclick=function(e){e.stopPropagation();};
+      inp2.oninput=function(){ln.arg=this.value;render();};
+      body.appendChild(inp2);
+      if(ln.cmd==='focus')body.insertAdjacentHTML('beforeend','<p class="linehint">Empty box = clear the focus. <span class="badge b-q">verify</span> focus units in Forever.</p>');
+      if(ln.cmd==='cancelaura')body.insertAdjacentHTML('beforeend','<p class="linehint"><span class="badge b-q">verify</span> <code class="k">/cancelaura</code> support in Forever.</p>');
+    }
+    else{
+      body.insertAdjacentHTML('beforeend','<p class="linehint">Runs as-is, no arguments.</p>');
+    }
+    card.appendChild(body);
+    el.appendChild(card);
+  });
+}
+
+function condsText(conds){
+  if(!conds||!conds.length)return '';
+  return '['+conds.join(',')+']';
+}
+
+function buildMacro(st){
+  var out=[];
+  if(st.showtooltip)out.push('#showtooltip');
+  st.lines.forEach(function(ln){
+    if(ln.cmd==='cast'||ln.cmd==='use'){
+      var parts=[];
+      ln.clauses.forEach(function(c){
+        var t=(c.text||'').trim(),ct=condsText(c.conds);
+        if(t&&ct)parts.push(ct+' '+t);
+        else if(t)parts.push(t);
+      });
+      if(ln.cmd==='use'&&!parts.length&&ln.slot)out.push('/use '+ln.slot);
+      else if(parts.length)out.push('/'+ln.cmd+' '+parts.join('; '));
+    }
+    else if(ln.cmd==='castsequence'){
+      var seq=(ln.seqText||'').trim();
+      if(seq){
+        var r=(ln.reset&&ln.reset!=='never')?', '+ln.reset:'';
+        out.push('/castsequence'+r+' '+seq);
+      }
+    }
+    else if(ln.cmd==='targetenemy'){
+      var cs=ln.tConds.map(function(c){return '['+c+']';}).join('');
+      out.push('/targetenemy'+cs);
+    }
+    else if(ln.cmd==='target'||ln.cmd==='assist'||ln.cmd==='equip'||ln.cmd==='cancelaura'){
+      if((ln.arg||'').trim())out.push('/'+ln.cmd+' '+ln.arg.trim());
+    }
+    else if(ln.cmd==='focus'){
+      out.push((ln.arg||'').trim()?'/focus '+ln.arg.trim():'/focus');
+    }
+    else if(['startattack','stopattack','stopcasting','petattack','petfollow','petstay','dismount','sit'].indexOf(ln.cmd)>=0){
+      out.push('/'+ln.cmd);
+    }
+  });
+  return out.join('\n');
+}
+
+function qNames(){
+  if(qNames._cache)return qNames._cache;
+  var s=new Set();
+  Object.keys(CLASSES).forEach(function(k){
+    CLASSES[k].abilities.forEach(function(a){if(a.e==='q')s.add(a.n.toLowerCase());});
+  });
+  UNIVERSAL.forEach(function(a){if(a.e==='q')s.add(a.n.toLowerCase());});
+  qNames._cache=s;return s;
+}
+
+function computeWarnings(text){
+  var w=[];
+  if(text.length>255)w.push({cls:'w-err',msg:'Over the 255-character limit by '+(text.length-255)+' characters &mdash; the game will truncate it.'});
+  var ph=text.match(/YOUR_[A-Z_]+|[A-Z]+_SPELL|SPELL_[A-Z]|SPELL_NAME|ITEM_NAME/g);
+  if(ph)w.push({cls:'w-warn',msg:'Placeholder left in: '+Array.from(new Set(ph)).join(', ')+' &mdash; replace it with a real name before copying.'});
+  var low=text.toLowerCase(),qn=qNames();
+  var found=[];
+  qn.forEach(function(n){if(low.indexOf(n)>=0)found.push(n);});
+  if(found.length)w.push({cls:'w-info',msg:'Uses ability flagged <b>verify</b>: '+found.join(', ')+'. Confirm it exists in your spellbook (beta abilities can change).'});
+  if(/\/cast\b/.test(text)&&/;/.test(text)&&!/startattack/.test(text)){
+    var casts=(text.match(/\/cast\b/g)||[]).length;
+    var branches=text.split('\n').filter(function(l){return l.indexOf('/cast ')===0&&l.indexOf(';')>=0;}).length;
+    if(branches)w.push({cls:'w-info',msg:'Multiple <code class="k">[conditions]</code> on one /cast line: only the <b>first true</b> branch fires &mdash; that is intended. But two GCD spells in separate lines will not both cast; use a second key press.'});
+  }
+  if(!w.length&&text.replace(/#showtooltip/,'').trim())w.push({cls:'w-ok',msg:'Looks good &mdash; '+text.length+' / 255 characters.'});
+  if(!w.length&&!text.replace(/#showtooltip/,'').trim())w.push({cls:'w-info',msg:'Empty macro. Pick abilities from the palette or load a template.'});
+  return w;
+}
+
+function render(){
+  var text=buildMacro(state);
+  $('preview').textContent=text||'(empty)';
+  var cc=$('charcount');cc.textContent=text.length+' / 255';
+  cc.className='charcount '+(text.length>255?'over':text.length>230?'warn':'ok');
+  var w=computeWarnings(text);
+  $('warnings').innerHTML=w.map(function(x){return '<div class="w '+x.cls+'">'+x.msg+'</div>';}).join('');
+  renderBuilder();
+}
+
+function copyMacro(){
+  var text=buildMacro(state);
+  function done(ok){$('copystatus').textContent=ok?'Copied! Paste into the game with /m.':'Copy failed &mdash; select the preview text and copy manually.';$('copystatus').style.color=ok?'var(--green)':'var(--red)';}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true);},function(){fallbackCopy(text,done);});
+  }else fallbackCopy(text,done);
+}
+function fallbackCopy(text,done){
+  var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);done(ok);
+}
+
+function loadLib(){try{lib=JSON.parse(localStorage.getItem(LS_KEY))||[];}catch(e){lib=[];}}
+function saveLib(){try{localStorage.setItem(LS_KEY,JSON.stringify(lib));}catch(e){}}
+
+function saveToLibrary(){
+  var name=($('macroname').value||'').trim()||'Macro '+(lib.length+1);
+  var text=buildMacro(state);
+  lib.push({name:name,state:clone(state),text:text,when:new Date().toISOString().slice(0,10)});
+  saveLib();$('macroname').value='';renderLibrary();
+  flash('Saved "'+name+'".');
+}
+
+function renderLibrary(){
+  var el=$('library');
+  if(!lib.length){el.innerHTML='<p class="tiny">Nothing saved yet. Build a macro and hit Save.</p>';return;}
+  el.innerHTML='';
+  lib.forEach(function(m,i){
+    var row=document.createElement('div');row.className='libitem';
+    var nm=document.createElement('span');nm.className='libname';nm.textContent=m.name+(m.when?' ('+m.when+')':'');
+    var bl=document.createElement('button');bl.textContent='Load';bl.onclick=function(){state=clone(m.state);active=0;$('showtooltip').checked=state.showtooltip;render();};
+    var bd=document.createElement('button');bd.className='delbtn';bd.textContent='\u2715';bd.title='delete';bd.onclick=function(){lib.splice(i,1);saveLib();renderLibrary();};
+    row.appendChild(nm);row.appendChild(bl);row.appendChild(bd);
+    el.appendChild(row);
+  });
+}
+
+function download(filename,content,type){
+  var blob=new Blob([content],{type:type||'text/plain'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function exportTxt(){
+  var text=buildMacro(state);
+  var name=($('macroname').value||'').trim()||'macro';
+  download(name.replace(/[^\w\- ]+/g,'')+'.txt',text);
+  $('exportstatus').textContent='Exported '+name+'.txt';
+}
+function exportJson(){
+  download('wow-forever-macros.json',JSON.stringify(lib,null,2),'application/json');
+  $('exportstatus').textContent='Exported library ('+lib.length+' macros).';
+}
+
+function renderTemplates(){
+  var sel=$('tplselect');sel.innerHTML='';
+  var groups={};
+  TEMPLATES.forEach(function(t,i){if(!groups[t.group])groups[t.group]=[];groups[t.group].push(i);});
+  Object.keys(groups).forEach(function(g){
+    var og=document.createElement('optgroup');og.label=g;
+    groups[g].forEach(function(i){
+      var o=document.createElement('option');o.value=i;o.textContent=TEMPLATES[i].name;og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  showTplDesc();
+}
+function showTplDesc(){
+  var i=+$('tplselect').value;
+  $('tpldesc').innerHTML=TEMPLATES[i]?TEMPLATES[i].desc:'';
+}
+function loadTemplate(){
+  var i=+$('tplselect').value;
+  if(!TEMPLATES[i])return;
+  state=clone(TEMPLATES[i].st);active=0;
+  $('showtooltip').checked=!!state.showtooltip;
+  render();
+  flash('Loaded template: '+TEMPLATES[i].name);
+}
+
+function renderCondTable(){
+  var rows=[['<th>Conditional</th>','<th>True when&hellip;</th>','<th>Example / notes</th>']];
+  var ex={
+    '@mouseover':'<code class="k">/cast [@mouseover,help] Flash Heal</code>',
+    '@focus':'<code class="k">/cast [@focus,harm] Polymorph</code> &mdash; verify in Forever',
+    '@targettarget':'<code class="k">/cast [@targettarget,harm] Shadow Word: Pain</code>',
+    '@pet':'<code class="k">/petattack [@pet,dead]</code>',
+    'modifier:shift':'<code class="k">/cast [mod:shift] Hex</code> &mdash; shift version, normal version otherwise',
+    'nomod':'pairs with <code class="k">[mod:shift]</code> for two spells on one button',
+    'button:2':'right-click casts the alternate version',
+    'help':'<code class="k">/cast [help] Cleanse; [harm] Damage Spell</code>',
+    'harm':'see above',
+    'exists':'<code class="k">/targetenemy [dead][noexists]</code>',
+    'dead':'used to stop auto-targeting corpses',
+    'combat':'<code class="k">/cast [nocombat] Feign Death</code> style guards',
+    'stealth':'opener macros: <code class="k">/cast [stealth] Cheap Shot</code>',
+    'mounted':'<code class="k">/cast [nomod] Mount; [mod:shift] Dismount</code> patterns',
+    'channeling':'guard against restarting a channel &mdash; verify in Forever',
+    'known:SPELL':'only cast if you know the spell &mdash; verify in Forever'
+  };
+  var html='<tr><th>Conditional</th><th>True when&hellip;</th><th>Example / notes</th></tr>';
+  CONDS.forEach(function(c){
+    html+='<tr><td><code class="k">['+esc(c[0])+']</code></td><td>'+esc(c[1])+'</td><td>'+(ex[c[0]]||'')+(c[2]?' <span class="badge b-q">verify</span> '+c[2]:'')+'</td></tr>';
+  });
+  $('condtable').innerHTML=html;
+}
+
+function init(){
+  var cs=$('classsel');
+  Object.keys(CLASSES).forEach(function(k){
+    var o=document.createElement('option');o.value=k;o.textContent=CLASSES[k].icon+' '+k;cs.appendChild(o);
+  });
+  cs.value='Rogue';
+  onClassChange();
+  renderTemplates();
+  renderCondTable();
+  loadLib();
+  renderLibrary();
+  render();
+}
+init();
+</script>
+</body>
+</html>
